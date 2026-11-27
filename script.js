@@ -108,13 +108,19 @@ const SITE_CONFIG = {
     });
   });
 
-  /* ---------- FAQ accordion (all closed at start) ---------- */
-  document.querySelectorAll(".faq-q").forEach((btn) => {
+  /* ---------- FAQ accordion: all closed at start, one open at a time ---------- */
+  const faqBtns = [...document.querySelectorAll(".faq-q")];
+  const setFaq = (btn, open) => {
+    btn.setAttribute("aria-expanded", String(open));
+    document.getElementById(btn.getAttribute("aria-controls")).hidden = !open;
+    btn.closest(".faq-item").classList.toggle("is-open", open);
+  };
+  faqBtns.forEach((btn) => setFaq(btn, false));
+  faqBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const item = btn.closest(".faq-item");
       const open = btn.getAttribute("aria-expanded") === "true";
-      btn.setAttribute("aria-expanded", String(!open));
-      item.classList.toggle("is-open", !open);
+      faqBtns.forEach((b) => setFaq(b, false));
+      if (!open) setFaq(btn, true);
     });
   });
 
@@ -125,8 +131,7 @@ const SITE_CONFIG = {
   const endpoint = SITE_CONFIG.formEndpoint.trim();
 
   if (!endpoint) {
-    submit.disabled = true;
-    status.textContent = "L'invio del modulo non è ancora attivo. Nel frattempo puoi contattarmi tramite Instagram.";
+    submit.disabled = true; // nessun invio simulato finché l'endpoint non è configurato
   }
 
   const rules = [
